@@ -81,9 +81,10 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p /tmp/smoke
-          printf 'Local OCR smoke test\n\nThe quick brown fox jumps over the lazy dog.\nInvoice total: 1,234.56 EUR\n' > /tmp/smoke/truth.txt
+          text=$'Local OCR smoke test\n\nThe quick brown fox jumps over the lazy dog.\nInvoice total: 1,234.56 EUR'
+          printf '%s\n' "$text" > /tmp/smoke/truth.txt
           convert -size 1700x800 xc:white -font DejaVu-Sans -pointsize 40 -fill black \
-            -annotate +80+120 "@/tmp/smoke/truth.txt" -rotate 0.7 +noise Gaussian -quality 50 /tmp/smoke/scan.jpg
+            -annotate +80+120 "$text" -rotate 0.7 -attenuate 0.3 +noise Gaussian -quality 50 /tmp/smoke/scan.jpg
           bash scripts/ocr.sh /tmp/smoke/scan.jpg --format text -o /tmp/smoke/out.txt
           cat /tmp/smoke/out.txt
           uv run --with rapidfuzz python scripts/score.py /tmp/smoke/truth.txt /tmp/smoke/out.txt

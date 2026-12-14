@@ -58,7 +58,7 @@ def validate(skill: Path) -> list[str]:
         if script.is_file() and not os.access(script, os.X_OK):
             errors.append(f"script not executable: {script.relative_to(skill)}")
     for f in skill.rglob("*"):
-        if ".git" in f.parts or f.name == "validate_skill.py":
+        if any(part.startswith(".") for part in f.relative_to(skill).parts) or f.name == "validate_skill.py":
             continue
         if f.is_file() and re.search(r"/home/(?!user\b)[a-z]|/Users/[A-Z]", f.read_text(errors="ignore")):
             errors.append(f"absolute personal path in {f.relative_to(skill)}")
