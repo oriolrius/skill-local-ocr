@@ -1,3 +1,9 @@
+## v0.1.2 (2026-12-14)
+
+### Fix
+
+- **ci**: skip hidden folders in skill validation; smoke test without ImageMagick @file
+
 ## v0.1.1 (2026-12-14)
 
 ### Fix
