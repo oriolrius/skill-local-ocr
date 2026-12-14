@@ -14,7 +14,7 @@ description: >-
 license: MIT (skill). The OCRia-nano model has its own licence, see references/license.md
 compatibility: Linux, macOS or Windows with uv (or pip). CPU only; ~1.5 GB RAM with 4 workers.
 metadata:
-  version: 0.1.0
+  version: 0.1.1
 ---
 
 # local-ocr: OCR on your CPU with LiteParse + OCRia-nano
