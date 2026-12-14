@@ -1,0 +1,12 @@
+.DS_Store
+*.log
+__pycache__/
+*.pyc
+.env
+.venv/
+.ruff_cache/
+# private regexes for scripts/check_public_safety.py, never committed
+.public-safety-denylist
+# local test material (may hold private scans)
+bench/
+*.ocr.txt

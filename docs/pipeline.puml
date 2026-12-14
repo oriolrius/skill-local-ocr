@@ -1,0 +1,39 @@
+@startuml pipeline
+!include puml-theme-oriolrius.puml
+left to right direction
+title local-ocr: what runs on your machine
+
+actor "You or your\nAI agent" as user
+file "Scan, photo, PDF,\nDOCX, XLSX, PPTX" as input
+
+node "Your computer (CPU only, nothing uploaded)" as pc {
+  component "skill scripts\nocr.sh · compare.sh\ndoctor.sh · score.py" as skill <<accent>>
+  component "LiteParse **lit**\n(Rust, Apache-2.0)" as lit <<key>>
+  component "Text layer\nextraction" as textlayer
+  package "OCRia-nano 1.5 (32M params, ONNX)" as nano {
+    component "Text detection\nRepVGG-style FPN" as det
+    component "Script router\nLatin · CJK · RTL · world" as router
+    component "Recognisers\n48 px crops" as rec
+    component "LayoutNet\nHGNetV2-b0, reading order" as layout
+    component "Table grid\naxial attention" as table
+  }
+  storage "Model cache\n~90 MB" as cache
+}
+
+file "Markdown · text · JSON\n(tables, headings,\nreading order)" as output
+cloud "Hugging Face\n(one-time model pull)" as hf
+
+user --> skill
+input --> skill
+skill --> lit : lit parse
+lit --> textlayer : born-digital page
+lit --> det : scanned page / image
+det --> router
+router --> rec
+rec --> layout
+layout --> table
+textlayer --> output
+table --> output
+hf ..> cache : lit models pull
+cache ..> nano
+@enduml

@@ -1,0 +1,6 @@
+# Gitleaks configuration: default ruleset.
+# Run locally:  gitleaks git --config .gitleaks.toml --redact -v .
+title = "skill-local-ocr gitleaks config"
+
+[extend]
+useDefault = true

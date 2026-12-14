@@ -1,0 +1,33 @@
+# Publish to a private Claude Code plugin marketplace on every v* tag (Gitea Actions only;
+# GitHub ignores this folder). All endpoints come from repository secrets, so this file
+# holds no private host names.
+#
+# Required repository secrets:
+#   SKILL_CI_PUBLISH_URL - raw URL of the shared publish.sh script
+#   SKILL_CI_PAT         - token that can read that script
+#   LITELLM_MASTER_KEY   - marketplace admin key
+
+name: Publish to marketplace
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch publish.sh and run
+        env:
+          LITELLM_MASTER_KEY: ${{ secrets.LITELLM_MASTER_KEY }}
+          GITEA_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SKILL_CI_PAT: ${{ secrets.SKILL_CI_PAT }}
+          SKILL_CI_PUBLISH_URL: ${{ secrets.SKILL_CI_PUBLISH_URL }}
+          PLUGIN_NAME: ${{ gitea.event.repository.name }}
+          TAG: ${{ gitea.ref_name }}
+          REPO_FULL: ${{ gitea.repository }}
+        run: |
+          set -euo pipefail
+          curl -fsSL -H "Authorization: token ${SKILL_CI_PAT}" "${SKILL_CI_PUBLISH_URL}" -o /tmp/publish.sh
+          bash /tmp/publish.sh

@@ -1,0 +1,36 @@
+# Local guard rails. Install once:  uvx pre-commit install --hook-type pre-commit --hook-type pre-push
+default_install_hook_types: [pre-commit, pre-push]
+default_stages: [pre-commit]
+
+repos:
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.0
+    hooks:
+      - id: gitleaks
+
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: detect-private-key
+      - id: check-added-large-files
+        args: ["--maxkb=200"]
+      - id: check-yaml
+      - id: check-toml
+      - id: check-executables-have-shebangs
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+
+  - repo: local
+    hooks:
+      - id: public-safety
+        name: public-safety (no personal/infra data)
+        entry: python3 scripts/check_public_safety.py
+        language: system
+        types: [text]
+      - id: public-safety-history
+        name: public-safety on full history (pre-push)
+        entry: python3 scripts/check_public_safety.py --history
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]
